@@ -1,0 +1,56 @@
+[
+  {
+    "id": 0,
+    "code": "T0",
+    "name": "Programming Fundamentals",
+    "difficulty": 0.25,
+    "prereqs": []
+  },
+  {
+    "id": 1,
+    "code": "T1",
+    "name": "Data Structures & Algorithms",
+    "difficulty": 0.45,
+    "prereqs": [
+      0
+    ]
+  },
+  {
+    "id": 2,
+    "code": "T2",
+    "name": "Probability & Statistics",
+    "difficulty": 0.5,
+    "prereqs": [
+      0
+    ]
+  },
+  {
+    "id": 3,
+    "code": "T3",
+    "name": "Linear Algebra & Optimization",
+    "difficulty": 0.65,
+    "prereqs": [
+      2
+    ]
+  },
+  {
+    "id": 4,
+    "code": "T4",
+    "name": "Machine Learning Foundations",
+    "difficulty": 0.78,
+    "prereqs": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": 5,
+    "code": "T5",
+    "name": "Neural Networks & RL",
+    "difficulty": 0.9,
+    "prereqs": [
+      3,
+      4
+    ]
+  }
+]

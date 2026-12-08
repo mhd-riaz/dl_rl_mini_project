@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project #26 — Adaptive Learning Path Recommendation (ANN + RL)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">DLRL #26</div>
+        <div>
+          <h1>Adaptive Learning Path Recommendation</h1>
+          <p class="subtitle">Hybrid ANN / DNN (Sessions 1–3) &amp; Tabular Reinforcement Learning (Sessions 6–8) • Course Code UX25CS641B</p>
+        </div>
+      </div>
+      <div class="header-status" id="global-status" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="status-text">Ready — Pre-trained ANN &amp; RL policies loaded</span>
+      </div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="Workspace Views">
+      <div class="tablist" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="tab-demo" aria-selected="true" class="tab-btn">
+          1. Live Path Demo &amp; DAG
+        </button>
+        <button type="button" role="tab" id="tab-studio" aria-selected="false" class="tab-btn">
+          2. Concept-Grouped Hyperparameter Studio
+        </button>
+        <button type="button" role="tab" id="tab-benchmarks" aria-selected="false" class="tab-btn">
+          3. Course Benchmarks &amp; Concept Map
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <!-- TAB 1: LIVE PATH DEMO -->
+    <section id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" tabindex="0">
+      <div class="demo-grid">
+        <!-- Left Sidebar: Learner Profile Configurator -->
+        <aside class="card sidebar-card">
+          <div class="card-header">
+            <h2>Learner Profile Builder</h2>
+            <span class="pill pill-indigo">Input State</span>
+          </div>
+
+          <div class="form-group">
+            <label for="archetype-select">Learner Archetype Preset</label>
+            <select id="archetype-select" class="input-select">
+              <option value="coder_weak_math">Coder Weak in Math</option>
+              <option value="beginner">Complete Beginner</option>
+              <option value="math_weak_code">Math Strong / Weak Code</option>
+              <option value="intermediate">Intermediate Learner</option>
+              <option value="fast_learner">Fast Learner</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="policy-select">Active RL Recommendation Policy</label>
+            <select id="policy-select" class="input-select">
+              <option value="q_learning_decay">Tabular Q-Learning (Decaying ε) — Session 8</option>
+              <option value="q_learning_fixed">Tabular Q-Learning (Fixed ε) — Session 7–8</option>
+              <option value="value_iteration">Value Iteration (DP) — Session 7</option>
+              <option value="heuristic">Heuristic Rule Baseline — Session 6</option>
+              <option value="random">Random Policy Baseline — Session 6</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+          <h3 class="section-mini-title">Initial Topic Mastery Scores (0.0 – 1.0)</h3>
+          <div id="topic-sliders" class="sliders-stack"></div>
+
+          <div class="divider"></div>
+          <h3 class="section-mini-title">Learner Engagement Attributes</h3>
+          <div class="sliders-stack">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="study-hours">Study Hours / Week</label>
+                <output id="study-hours-val">8.0</output>
+              </div>
+              <input type="range" id="study-hours" min="2" max="20" step="0.5" value="8.0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="engagement-rate">Engagement Rate</label>
+                <output id="engagement-rate-val">0.78</output>
+              </div>
+              <input type="range" id="engagement-rate" min="0.2" max="1.0" step="0.02" value="0.78" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="learning-pace">Learning Pace</label>
+                <output id="learning-pace-val">1.00</output>
+              </div>
+              <input type="range" id="learning-pace" min="0.5" max="1.5" step="0.05" value="1.00" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-run-demo" class="btn btn-primary btn-full">
+            Generate Adaptive Learning Path
+          </button>
+        </aside>
+
+        <!-- Right Main: ANN Diagnostic, Curriculum DAG, Trajectory & Path -->
+        <div class="demo-main">
+          <!-- KPI Row -->
+          <div class="kpi-grid" id="demo-kpis">
+            <div class="kpi-card">
+              <span class="kpi-label">Active Policy</span>
+              <strong class="kpi-value" id="kpi-policy">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Goal Completion</span>
+              <strong class="kpi-value" id="kpi-completed">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Steps to Mastery</span>
+              <strong class="kpi-value" id="kpi-steps">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Cumulative Return</span>
+              <strong class="kpi-value" id="kpi-return">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Prereq Violations</span>
+              <strong class="kpi-value" id="kpi-violations">—</strong>
+            </div>
+          </div>
+
+          <!-- ANN Readiness + Curriculum DAG -->
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>ANN Readiness Diagnostic</h2>
+                <span class="pill pill-emerald">Sessions 1–3 Output</span>
+              </div>
+              <p class="card-desc">Initial topic readiness predicted by the trained TensorFlow/Keras ANN before recommending Step 1.</p>
+              <div id="ann-readiness-bars" class="readiness-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Curriculum Prerequisite DAG</h2>
+                <span class="pill pill-slate">MDP Structure</span>
+              </div>
+              <p class="card-desc">Final mastery state across topics and prerequisite dependencies (Goal ≥ 0.80).</p>
+              <div id="dag-container" class="svg-chart-box"></div>
+            </div>
+          </div>
+
+          <!-- Trajectory SVG Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Step-by-Step Mastery Trajectory</h2>
+              <span class="pill pill-indigo">Active Policy Rollout</span>
+            </div>
+            <div id="trajectory-chart" class="svg-chart-box"></div>
+          </div>
+
+          <!-- Policy Comparison on This Learner -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Same-Learner Policy Comparison</h2>
+              <span class="pill pill-amber">Sessions 6–8</span>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="same-learner-caption" class="table-wrapper">
+              <table>
+                <caption id="same-learner-caption" class="sr-only">Comparison of RL and baseline policies on the configured learner</caption>
+                <thead>
+                  <tr>
+                    <th>Policy</th>
+                    <th>Completed</th>
+                    <th>Total Steps</th>
+                    <th>Total Return</th>
+                    <th>Prereq Violations</th>
+                    <th>Mean Final Mastery</th>
+                  </tr>
+                </thead>
+                <tbody id="same-learner-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Detailed Step Table -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Recommended Learning Path Sequence</h2>
+              <span class="pill pill-emerald">Action Plan</span>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="path-steps-caption" class="table-wrapper">
+              <table>
+                <caption id="path-steps-caption" class="sr-only">Step-by-step recommended learning modules</caption>
+                <thead>
+                  <tr>
+                    <th>Step</th>
+                    <th>Recommended Topic</th>
+                    <th>Mode</th>
+                    <th>Mastery Before → After</th>
+                    <th>ANN Readiness</th>
+                    <th>Step Reward</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="path-steps-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONCEPT-GROUPED HYPERPARAMETER STUDIO -->
+    <section id="panel-studio" role="tabpanel" aria-labelledby="tab-studio" hidden>
+      <div class="studio-intro">
+        <div>
+          <h2>Concept-Grouped Hyperparameter Configuration Studio</h2>
+          <p>Every tunable hyperparameter is grouped strictly by its corresponding DLRL Course Outline module so you can test each theoretical concept live.</p>
+        </div>
+      </div>
+
+      <div class="studio-section-header">
+        <h3>Part I — Artificial &amp; Deep Neural Networks (TensorFlow / Keras)</h3>
+        <button type="button" id="btn-train-ann" class="btn btn-primary">
+          Train ANN / DNN with Above Config
+        </button>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Group A: Sessions 1-2 -->
+        <div class="card concept-card concept-blue">
+          <div class="card-header">
+            <div>
+              <span class="concept-badge badge-blue">Sessions 1–2</span>
+              <h2>ANN / MLP Fundamentals</h2>
+            </div>
+          </div>
+          <p class="card-desc">Core feedforward mechanics: activation functions, gradient-descent optimizers, learning rate, and mini-batch updates.</p>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="ann-activation">Hidden Activation</label>
+              <select id="ann-activation" class="input-select">
+                <option value="relu">ReLU</option>
+                <option value="tanh">Tanh</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ann-optimizer">Optimizer</label>
+              <select id="ann-optimizer" class="input-select">
+                <option value="adam">Adam</option>
+                <option value="sgd">SGD (Momentum 0.9)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ann-lr">Learning Rate (η)</label>
+              <select id="ann-lr" class="input-select">
+                <option value="0.01">0.01</option>
+                <option value="0.003">0.003</option>
+                <option value="0.001" selected>0.001</option>
+                <option value="0.0005">0.0005</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ann-batch-size">Batch Size</label>
+              <select id="ann-batch-size" class="input-select">
+                <option value="16">16</option>
+                <option value="32" selected>32</option>
+                <option value="64">64</option>
+                <option value="128">128</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="ann-epochs">Training Epochs</label>
+              <output id="ann-epochs-val">30</output>
+            </div>
+            <input type="range" id="ann-epochs" min="10" max="50" step="5" value="30" />
+          </div>
+        </div>
+
+        <!-- Group B: Session 3 -->
+        <div class="card concept-card concept-indigo">
+          <div class="card-header">
+            <div>
+              <span class="concept-badge badge-indigo">Session 3</span>
+              <h2>DNN Regularization &amp; Tuning</h2>
+            </div>
+          </div>
+          <p class="card-desc">Controls depth, weight initialization (vanishing/exploding gradients), Batch Normalization, and Dropout regularization.</p>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="ann-depth">Architecture Depth Preset</label>
+              <select id="ann-depth" class="input-select">
+                <option value="mlp_32">Baseline MLP [32]</option>
+                <option value="dnn_64_32">Medium DNN [64, 32]</option>
+                <option value="dnn_128_64_32" selected>Tuned DNN [128, 64, 32]</option>
+                <option value="dnn_128_64_64_32">Deep DNN [128, 64, 64, 32]</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ann-init">Weight Initializer</label>
+              <select id="ann-init" class="input-select">
+                <option value="he_normal" selected>He Normal (for ReLU)</option>
+                <option value="glorot_uniform">Glorot / Xavier Uniform</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group checkbox-row">
+            <label for="ann-batchnorm" class="checkbox-label">
+              <input type="checkbox" id="ann-batchnorm" checked />
+              <span>Enable Batch Normalization</span>
+            </label>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="ann-dropout">Dropout Rate</label>
+              <output id="ann-dropout-val">0.20</output>
+            </div>
+            <input type="range" id="ann-dropout" min="0.0" max="0.5" step="0.05" value="0.20" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Live ANN Training Output -->
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Live ANN Training Curves</h2>
+            <span class="pill pill-indigo" id="ann-live-badge">Pre-trained</span>
+          </div>
+          <div id="ann-curves-chart" class="svg-chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Live ANN Test Performance &amp; Confusion Matrix</h2>
+            <span class="pill pill-emerald" id="ann-acc-badge">—</span>
+          </div>
+          <div id="ann-cm-box" class="cm-container"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="studio-section-header">
+        <h3>Part II — Reinforcement Learning (MDP, Value Iteration &amp; Tabular Q-Learning)</h3>
+        <button type="button" id="btn-train-rl" class="btn btn-emerald">
+          Train RL Agents with Above Config
+        </button>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Group C: Sessions 6-7 -->
+        <div class="card concept-card concept-amber">
+          <div class="card-header">
+            <div>
+              <span class="concept-badge badge-amber">Sessions 6–7</span>
+              <h2>MDP &amp; Exploration Strategy</h2>
+            </div>
+          </div>
+          <p class="card-desc">Markov Decision Process parameters, Bellman discount factor (γ), Value Iteration convergence, and ε-greedy exploration decay.</p>
+
+          <div class="sliders-stack">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="rl-gamma">Discount Factor (γ)</label>
+                <output id="rl-gamma-val">0.95</output>
+              </div>
+              <input type="range" id="rl-gamma" min="0.75" max="0.99" step="0.01" value="0.95" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="rl-threshold">Mastery Goal Threshold</label>
+                <output id="rl-threshold-val">0.80</output>
+              </div>
+              <input type="range" id="rl-threshold" min="0.70" max="0.90" step="0.05" value="0.80" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="rl-fixed-eps">Fixed ε (Comparison Baseline)</label>
+                <output id="rl-fixed-eps-val">0.20</output>
+              </div>
+              <input type="range" id="rl-fixed-eps" min="0.05" max="0.50" step="0.05" value="0.20" />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="rl-eps-min">Min ε (Decay Floor)</label>
+                <select id="rl-eps-min" class="input-select">
+                  <option value="0.01">0.01</option>
+                  <option value="0.05" selected>0.05</option>
+                  <option value="0.10">0.10</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rl-eps-decay">ε Decay Factor</label>
+                <select id="rl-eps-decay" class="input-select">
+                  <option value="0.990">0.990 (Fast)</option>
+                  <option value="0.996" selected>0.996 (Balanced)</option>
+                  <option value="0.998">0.998 (Gradual)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group D: Session 8 -->
+        <div class="card concept-card concept-emerald">
+          <div class="card-header">
+            <div>
+              <span class="concept-badge badge-emerald">Session 8</span>
+              <h2>Tabular Q-Learning &amp; TD(0)</h2>
+            </div>
+          </div>
+          <p class="card-desc">Model-free off-policy TD(0) bootstrapping update step-size (α) and training episode budget across the 729-state Q-table.</p>
+
+          <div class="sliders-stack">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="rl-alpha">TD Learning Rate (α)</label>
+                <output id="rl-alpha-val">0.15</output>
+              </div>
+              <input type="range" id="rl-alpha" min="0.05" max="0.50" step="0.05" value="0.15" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="rl-episodes">Training Episodes</label>
+                <output id="rl-episodes-val">1200</output>
+              </div>
+              <input type="range" id="rl-episodes" min="400" max="2400" step="200" value="1200" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="rl-max-steps">Max Steps per Episode</label>
+                <output id="rl-max-steps-val">25</output>
+              </div>
+              <input type="range" id="rl-max-steps" min="15" max="35" step="5" value="25" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live RL Training Charts -->
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Fixed ε vs Decaying ε Learning Curve</h2>
+            <span class="pill pill-amber">Sessions 7–8</span>
+          </div>
+          <div id="rl-reward-chart" class="svg-chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Q-Value Convergence (Mean max Q)</h2>
+            <span class="pill pill-emerald">Session 8</span>
+          </div>
+          <div id="rl-qconv-chart" class="svg-chart-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COURSE BENCHMARKS & CONCEPT MAP -->
+    <section id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" hidden>
+      <div class="card">
+        <div class="card-header">
+          <h2>ANN / DNN Model &amp; Regularization Benchmark (Sessions 1–3)</h2>
+          <span class="pill pill-indigo">Test Set (n = 1,200)</span>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="ann-bench-caption" class="table-wrapper">
+          <table>
+            <caption id="ann-bench-caption" class="sr-only">ANN and DNN benchmark metrics</caption>
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>Train Acc</th>
+                <th>Val Acc</th>
+                <th>Test Acc</th>
+                <th>Macro F1</th>
+                <th>Overfit Gap</th>
+              </tr>
+            </thead>
+            <tbody id="ann-bench-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>RL Policy Evaluation Benchmark (Sessions 6–8)</h2>
+          <span class="pill pill-emerald">Held-Out Test Learners</span>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="rl-bench-caption" class="table-wrapper">
+          <table>
+            <caption id="rl-bench-caption" class="sr-only">RL policy evaluation metrics</caption>
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Mean Return</th>
+                <th>Completion Rate</th>
+                <th>Avg Steps</th>
+                <th>Prereq Violations</th>
+                <th>Final Avg Mastery</th>
+              </tr>
+            </thead>
+            <tbody id="rl-bench-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Strict Course Outline Alignment Matrix</h2>
+          <span class="pill pill-slate">UX25CS641B</span>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="map-caption" class="table-wrapper">
+          <table>
+            <caption id="map-caption" class="sr-only">Mapping of syllabus concepts to project components</caption>
+            <thead>
+              <tr>
+                <th>Course Session</th>
+                <th>Syllabus Concept</th>
+                <th>Implementation in Project #26</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sessions 1–2</td>
+                <td>MLP, Dense layers, ReLU/Softmax, Cross-Entropy, SGD vs Adam</td>
+                <td>Baseline MLP learner outcome tier classifier in TensorFlow/Keras</td>
+              </tr>
+              <tr>
+                <td>Session 3</td>
+                <td>DNN, He/Glorot Initialization, BatchNorm, Dropout, HP Tuning</td>
+                <td>Regularized DNN eliminating overfitting gap + live tuning grid</td>
+              </tr>
+              <tr>
+                <td>Session 6</td>
+                <td>Gymnasium API, Agent-Environment Loop, Random &amp; Heuristic Policies</td>
+                <td>Custom <code>AdaptiveLearningPathEnv</code> + baseline comparisons</td>
+              </tr>
+              <tr>
+                <td>Session 7</td>
+                <td>MDP, Bellman Equations, Value Iteration, Fixed vs Decaying ε</td>
+                <td>729-state curriculum MDP, exact DP policy &amp; exploration ablation</td>
+              </tr>
+              <tr>
+                <td>Session 8</td>
+                <td>TD(0) Bootstrapping, Off-Policy Tabular Q-Learning, Q-Convergence</td>
+                <td>Tabular Q-Learning recommender with live α/ε/episode controls</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
