@@ -1,5 +1,5 @@
 """
-Project Configuration for Project #26:
+Project Configuration for Project:
 Adaptive Learning Path Recommendation Using ANN and RL
 
 All concepts strictly adhere to the DLRL Course Outline (UX25CS641B)

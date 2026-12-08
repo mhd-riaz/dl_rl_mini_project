@@ -1,5 +1,5 @@
 """
-Generates the final academic deliverables for Project #26:
+Generates the final academic deliverables for Project:
 1. reports/Project_Report.pdf (ReportLab PDF with metrics tables & embedded plots)
 2. reports/Project_Presentation.pptx (20-slide widescreen PPTX covering:
    - Slides 1-3: Why This Topic
@@ -80,7 +80,7 @@ def build_pdf_report(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
     story.append(Paragraph("PES University in Association with Great Learning", meta))
     story.append(Paragraph("Executive M.Tech in Data Science and Artificial Intelligence • Course Code: UX25CS641B", meta))
     story.append(Spacer(1, 8))
-    story.append(Paragraph("Project #26: Adaptive Learning Path Recommendation Using ANN and RL", h1))
+    story.append(Paragraph("Project: Adaptive Learning Path Recommendation Using ANN and RL", h1))
     story.append(Paragraph("<b>Team Members (2 Learners):</b> Member 1 [Name / SRN] &nbsp;&nbsp;|&nbsp;&nbsp; Member 2 [Name / SRN]", body))
     story.append(Spacer(1, 10))
 
@@ -99,7 +99,7 @@ def build_pdf_report(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
     cell_style = ParagraphStyle("Cell", parent=styles["BodyText"], fontSize=8.0, leading=10.5, textColor=colors.HexColor("#1E293B"))
     cell_hdr = ParagraphStyle("CellHdr", parent=styles["BodyText"], fontSize=8.2, leading=10.5, fontName="Helvetica-Bold", textColor=colors.white)
     align_data = [
-        [Paragraph("Course Session", cell_hdr), Paragraph("Syllabus Concepts Used", cell_hdr), Paragraph("Project #26 Application", cell_hdr)],
+        [Paragraph("Course Session", cell_hdr), Paragraph("Syllabus Concepts Used", cell_hdr), Paragraph("Project Application", cell_hdr)],
         [Paragraph("Sessions 1–2", cell_style), Paragraph("Neurons, MLP, Dense, ReLU/Tanh/Softmax, Cross-Entropy, SGD vs Adam", cell_style), Paragraph("Baseline Simple MLP predicting Low/Medium/High outcome tier", cell_style)],
         [Paragraph("Session 3", cell_style), Paragraph("DNN, He/Glorot Init, BatchNorm, Dropout, HP Tuning", cell_style), Paragraph("Regularized DNN cutting overfitting gap from 11.92% to 0.40%", cell_style)],
         [Paragraph("Sessions 6–7", cell_style), Paragraph("Gymnasium API, MDP, Bellman Eqs, Value Iteration, Fixed vs Decay ε", cell_style), Paragraph("AdaptiveLearningPathEnv (729 states), DP baseline, ε-ablation", cell_style)],
@@ -241,7 +241,7 @@ def add_header_bar(slide, section_tag: str, title_text: str, slide_num: int, acc
     # Footer
     f_box = slide.shapes.add_textbox(Inches(0.55), Inches(7.08), Inches(10.0), Inches(0.30))
     fp = f_box.text_frame.paragraphs[0]
-    fp.text = "Project #26: Adaptive Learning Path Recommendation Using ANN and RL  |  DLRL (UX25CS641B)"
+    fp.text = "Project: Adaptive Learning Path Recommendation Using ANN and RL  |  DLRL (UX25CS641B)"
     fp.font.size = Pt(9.5)
     fp.font.color.rgb = MUTED
 
@@ -327,7 +327,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
     tf1 = t1.text_frame
     tf1.word_wrap = True
     p = tf1.paragraphs[0]
-    p.text = "PROJECT TITLE #26  |  UX25CS641B: DEEP LEARNING & REINFORCEMENT LEARNING"
+    p.text = "DEEP LEARNING & REINFORCEMENT LEARNING"
     p.font.size = Pt(13)
     p.font.bold = True
     p.font.color.rgb = RGBColor(165, 180, 252)
@@ -341,7 +341,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
     p2.space_after = Pt(18)
 
     p3 = tf1.add_paragraph()
-    p3.text = "Strictly Aligned to Covered Course Syllabus (Sessions 1–3 & Sessions 6–8) with Interactive Demo GUI"
+    p3.text = "Hybrid Artificial Neural Network & Tabular Reinforcement Learning with Interactive Demo GUI"
     p3.font.size = Pt(16)
     p3.font.color.rgb = RGBColor(203, 213, 225)
 
@@ -350,15 +350,17 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
     meta_box.fill.fore_color.rgb = RGBColor(30, 41, 59)
     meta_box.line.color.rgb = RGBColor(71, 85, 105)
     mtf = meta_box.text_frame
+    mtf.vertical_anchor = MSO_ANCHOR.MIDDLE
     mp1 = mtf.paragraphs[0]
-    mp1.text = "PES University in Association with Great Learning  •  Executive M.Tech in DS & AI"
-    mp1.font.size = Pt(14)
+    mp1.text = "Project Team"
+    mp1.font.size = Pt(13)
     mp1.font.bold = True
-    mp1.font.color.rgb = WHITE
+    mp1.font.color.rgb = RGBColor(203, 213, 225)
     mp1.space_after = Pt(6)
     mp2 = mtf.add_paragraph()
-    mp2.text = "Team (2 Learners):  Member 1 [Name / SRN]   |   Member 2 [Name / SRN]"
-    mp2.font.size = Pt(13)
+    mp2.text = "Abhilash Bhat   |   Mohammed Riaz   |   Pradeep B V"
+    mp2.font.size = Pt(16)
+    mp2.font.bold = True
     mp2.font.color.rgb = RGBColor(167, 243, 208)
 
     # SLIDE 2: Why This Topic?
@@ -397,19 +399,16 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
         "Pedagogical Goal: Beat Random & Heuristic baselines on steps-to-mastery while maintaining near-zero violations.",
     ], EMERALD)
 
-    # SLIDE 4: How We Approached It — Course Scope
+    # SLIDE 4: How We Approached It — Concepts & Roles
     s4 = prs.slides.add_slide(blank)
-    add_header_bar(s4, "2. How We Approached It", "Strict Course Outline Alignment (Sessions 1–3 & 6–8 Only)", 4, BLUE)
-    add_styled_table(s4, 0.55, 1.55, 12.2, 4.2, [
-        ["Course Module", "Covered Concepts Strictly Used", "Exact Role in Project #26"],
-        ["Module 1 (Sessions 1–2)", "Neurons, MLP, Dense, ReLU, Tanh, Softmax, Cross-Entropy, SGD vs Adam", "Baseline Simple MLP predicting Low / Medium / High outcome tier"],
-        ["Module 2 (Session 3)", "Deep Neural Networks, He/Glorot Init, BatchNorm, Dropout, HP Tuning", "Regularized DNN eliminating overfitting + 7-config tuning study"],
-        ["Module 4 (Sessions 6–7)", "Gymnasium API, MDP, Bellman Equations, Value Iteration, Fixed vs Decay ε", "Custom AdaptiveLearningPathEnv + exact DP baseline + ε ablation"],
-        ["Module 4 (Session 8)", "Model-Free TD(0), Off-Policy Q-Learning Update, Q-Value Convergence", "Tabular Q-Learning recommender over 729 discretized states"],
-    ], header_color=BLUE, font_size=12)
-    add_card(s4, 0.55, 5.9, 12.2, 0.95, "Strict Syllabus Guardrail", [
-        "Excluded uncovered Session 9 topics (DQN & Policy Gradients) and unrelated architectures (CNN/LSTM), keeping Project #26 100% faithful to covered ANN + RL material.",
-    ], AMBER, title_size=13, body_size=12)
+    add_header_bar(s4, "2. How We Approached It", "ANN & Reinforcement Learning Concepts Applied", 4, BLUE)
+    add_styled_table(s4, 0.55, 1.55, 12.2, 5.1, [
+        ["DL / RL Concepts Used", "Role in Adaptive Learning Path Recommendation"],
+        ["Neurons, MLP, Dense, ReLU, Tanh, Softmax, Cross-Entropy, SGD vs Adam", "Baseline Simple MLP predicting Low / Medium / High outcome tier"],
+        ["Deep Neural Networks, He/Glorot Init, BatchNorm, Dropout, HP Tuning", "Regularized DNN eliminating overfitting + 7-config tuning study"],
+        ["Gymnasium API, MDP, Bellman Equations, Value Iteration, Fixed vs Decay ε", "Custom AdaptiveLearningPathEnv + exact DP baseline + ε ablation"],
+        ["Model-Free TD(0), Off-Policy Q-Learning Update, Q-Value Convergence", "Tabular Q-Learning recommender over 729 discretized states"],
+    ], header_color=BLUE, font_size=13)
 
     # SLIDE 5: Curriculum DAG & Dataset Design
     s5 = prs.slides.add_slide(blank)
@@ -479,7 +478,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "Tanh: squashes to (-1, 1), zero-centered alternative compared in ablation.",
                 "Softmax: converts 3 output logits into class probabilities summing to 1.0.",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Built Baseline Simple MLP: Input(11) → Dense(32, ReLU) → Dense(3, Softmax).",
                 "3 Softmax outputs represent P(Low), P(Medium), and P(High) mastery outcome tiers.",
@@ -498,7 +497,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "Learning Rate (η) scales parameter updates; too large oscillates, too small stalls.",
                 "SGD (Momentum) vs. Adam (adaptive per-parameter first/second moment estimates).",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Compiled all TensorFlow/Keras models with Sparse Categorical Cross-Entropy loss.",
                 "Compared Baseline MLP with SGD (lr=0.01 -> 86.17% test acc) vs. Adam (lr=0.001 -> 87.08% test acc).",
@@ -517,7 +516,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "Batch Normalization normalizes layer inputs per mini-batch, stabilizing gradient flow.",
                 "Dropout randomly zeroes a fraction of activations during training to prevent co-adaptation.",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Demonstrated failure mode: Unregularized 4-layer DNN [128,64,64,32] overfit badly (95.34% train vs. 83.42% val = 11.92% gap).",
                 "Applied He Normal + BatchNorm + Dropout(0.20) in Tuned DNN [128,64,32].",
@@ -534,7 +533,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "Model performance depends sensitively on learning rate, dropout rate, activation, and depth.",
                 "Systematic hyperparameter sweeps prevent underfitting (too high dropout/low lr) or overfitting (dropout=0).",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Evaluated a 7-configuration tuning grid across LR (0.01, 0.003, 0.001, 0.0005), Dropout (0.00, 0.20, 0.35), and Activation (ReLU vs. Tanh).",
                 "Observed Dropout=0.00 caused a 16.31% overfit gap (81.75% test acc), while LR=0.001 + Dropout=0.35 achieved 86.75% test acc.",
@@ -552,7 +551,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "MDP Tuple (S, A, P, R, γ): Markov property ensures next transition depends only on current state & action.",
                 "Discount Factor γ ∈ [0,1) balances immediate mastery gains against long-term goal completion.",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Implemented standard gymnasium.Env (AdaptiveLearningPathEnv) with reset() and step(action).",
                 "States: 6 topic masteries discretized to 3 levels → 3^6 = 729 states; Actions: 12 (6 topics × Study/Practice).",
@@ -570,7 +569,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "Value Iteration (Dynamic Programming) iteratively updates V(s) until max |V_new - V| < θ.",
                 "Exploration vs. Exploitation: Fixed ε keeps exploring forever; Decaying ε shifts from exploration to exploitation.",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Constructed a 729×12 MDP transition model from ANN readiness probabilities; Value Iteration converged in 23 iterations.",
                 "Value Iteration achieved 100% completion in 10.30 steps (0% prereq violations) as our model-based upper bound.",
@@ -588,7 +587,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
                 "Temporal Difference TD(0) bootstraps from the current estimate of the next state's best action.",
                 "Off-policy Q-Learning update: Q(s,a) ← Q(s,a) + α [ r + γ max_{a'} Q(s',a') − Q(s,a) ].",
             ],
-            "Application in Project #26",
+            "Application in Project",
             [
                 "Trained a 729×12 Q-table over 1,800 episodes (α = 0.15, γ = 0.95) across 800 diverse learner profiles.",
                 "Tracked mean max_a Q(s,a) and 60-episode moving average rewards to verify smooth convergence.",

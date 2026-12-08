@@ -2,7 +2,7 @@
 
 **Course:** Deep Learning and Reinforcement Learning (`UX25CS641B`)  
 **Program:** Executive M.Tech in Data Science and Artificial Intelligence (PES University in Association with Great Learning)  
-**Project Title #26:** Adaptive Learning Path Recommendation Using ANN and RL  
+**Project Title:** Adaptive Learning Path Recommendation Using ANN and RL  
 **Team Members:** Member 1 (`[SRN / Name Placeholder]`), Member 2 (`[SRN / Name Placeholder]`)
 
 ---
@@ -17,14 +17,14 @@ This project designs and implements a **Hybrid Artificial Neural Network (ANN) a
 ## 2. Strict Course Outline Alignment
 Every technical component maps directly to covered sessions in `Course Outline - Deep Learning and Reinforcement Learning(1).pdf`:
 
-| Module / Sessions | Course Concepts Used | Application in Project #26 |
+| Module / Sessions | Course Concepts Used | Application in Project |
 |---|---|---|
 | **Module 1 (Sessions 1–2)** | Neurons, MLP, Fully Connected (`Dense`) layers, `ReLU` / `Tanh` / `Softmax`, Sparse Categorical Cross-Entropy, Backpropagation, Learning Rate, `SGD` vs `Adam` | Baseline Simple MLP classifier predicting 3-tier learner mastery outcome (`Low`, `Medium`, `High`) in TensorFlow/Keras |
 | **Module 2 (Session 3)** | Deep Neural Networks (DNN), Weight Initialization (`He Normal` vs `Glorot Uniform`), Vanishing/Exploding Gradient mitigation, Batch Normalization, Dropout, Hyperparameter Tuning | Regularized DNN eliminating the **11.92%** overfitting gap of an unregularized DNN + systematic hyperparameter tuning grid |
 | **Module 4 (Sessions 6–7)** | Agent–Environment Loop, Gymnasium API (`observation_space`, `action_space`, `reset`, `step`), MDP ($S, A, P, R, \gamma$), Bellman Equations, **Value Iteration (DP)**, Random & Heuristic policies, Fixed $\varepsilon$ vs Decaying $\varepsilon$ | Custom `AdaptiveLearningPathEnv` (`gymnasium.Env`), 729-state curriculum MDP, exact Value Iteration baseline, and $\varepsilon$-decay ablation |
 | **Module 4 (Session 8)** | Model-Free TD(0) Bootstrapping, Off-Policy Tabular Q-Learning update rule, Q-value convergence & episode rewards | Tabular Q-Learning recommender agent trained across 1,800 episodes with Q-value convergence tracking |
 
-*(Note: While CNNs and RNN/LSTM/GRU were covered for image and sequential time-series tasks, tabular learner-profile prediction and static-state MDP transitions directly call for Feedforward ANN/DNN architectures as specified in Project Title #26.)*
+*(Note: While CNNs and RNN/LSTM/GRU were covered for image and sequential time-series tasks, tabular learner-profile prediction and static-state MDP transitions directly call for Feedforward ANN/DNN architectures as specified in Project Title.)*
 
 ---
 

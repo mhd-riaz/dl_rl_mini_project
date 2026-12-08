@@ -1,5 +1,5 @@
 """
-Dataset Generator for Project #26: Adaptive Learning Path Recommendation Using ANN and RL.
+Dataset Generator for Project: Adaptive Learning Path Recommendation Using ANN and RL.
 
 Generates:
 1. data/learner_interactions.csv (8,000 tabular learner-module interaction samples)

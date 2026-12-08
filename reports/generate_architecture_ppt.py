@@ -345,7 +345,7 @@ def build_architecture_pptx() -> Path:
     footer_card.line.color.rgb = RGBColor(71, 85, 105)
     ftf = footer_card.text_frame
     fp1 = ftf.paragraphs[0]
-    fp1.text = "DLRL Mini-Project #26 (UX25CS641B)  •  Abhilash, Riaz, and Pradeep"
+    fp1.text = "DLRL Mini-Project (UX25CS641B)  •  Abhilash, Riaz, and Pradeep"
     fp1.font.size = Pt(14)
     fp1.font.bold = True
     fp1.font.color.rgb = WHITE

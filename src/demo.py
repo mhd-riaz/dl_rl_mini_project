@@ -1,5 +1,5 @@
 """
-Command-Line Working Demonstration for Project #26:
+Command-Line Working Demonstration for Project:
 Adaptive Learning Path Recommendation Using ANN and RL.
 
 Demonstrates:

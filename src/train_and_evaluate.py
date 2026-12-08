@@ -1,5 +1,5 @@
 """
-End-to-End Training & Evaluation Pipeline for Project #26:
+End-to-End Training & Evaluation Pipeline for Project:
 Adaptive Learning Path Recommendation Using ANN and RL.
 
 Executes:

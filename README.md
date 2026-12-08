@@ -1,4 +1,4 @@
-# Project #26: Adaptive Learning Path Recommendation Using ANN and RL
+# Project: Adaptive Learning Path Recommendation Using ANN and RL
 
 **Course:** Deep Learning and Reinforcement Learning (`UX25CS641B`)  
 **Program:** Executive M.Tech in DS & AI (PES University & Great Learning)

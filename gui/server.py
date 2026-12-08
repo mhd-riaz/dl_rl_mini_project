@@ -1,5 +1,5 @@
 """
-Interactive Web Demo Server for Project #26:
+Interactive Web Demo Server for Project:
 Adaptive Learning Path Recommendation Using ANN and RL.
 
 Zero-dependency local web server (Python stdlib http.server) serving:
@@ -358,7 +358,7 @@ class DemoHandler(BaseHTTPRequestHandler):
 def run_server(port: int = 8765, open_browser: bool = True) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", port), DemoHandler)
     url = f"http://127.0.0.1:{port}"
-    print(f"Project #26 Demo GUI running at {url} (Press Ctrl+C to stop)")
+    print(f"Project Demo GUI running at {url} (Press Ctrl+C to stop)")
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
