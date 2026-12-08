@@ -247,7 +247,7 @@ def add_header_bar(slide, section_tag: str, title_text: str, slide_num: int, acc
 
     n_box = slide.shapes.add_textbox(Inches(11.8), Inches(7.08), Inches(1.0), Inches(0.30))
     np_p = n_box.text_frame.paragraphs[0]
-    np_p.text = f"{slide_num} / 20"
+    np_p.text = f"{slide_num} / 25"
     np_p.font.size = Pt(10)
     np_p.font.bold = True
     np_p.font.color.rgb = SLATE
@@ -461,7 +461,7 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
         ["MDP Environment", "src/learning_env.py", "Custom gymnasium.Env + 729-state MDP transition builder for Value Iteration"],
         ["RL Agents & Eval", "src/rl_agents.py, src/train_and_evaluate.py", "Random, Heuristic, Value Iteration, Fixed-ε & Decaying-ε Q-Learning"],
         ["Interactive GUI", "gui/server.py + gui/static/", "Concept-grouped hyperparameter studio + live learner path simulator"],
-        ["Docs & Demo", "src/demo.py, reports/Project_Report.pdf, PPTX", "CLI demo, academic report, and this 20-slide presentation"],
+        ["Docs & Demo", "src/demo.py, reports/Project_Report.pdf, PPTX", "CLI demo, academic report, and 20-slide deck (+4 backup slides)"],
     ], header_color=NAVY, font_size=12)
 
     # SLIDES 8-14: CONCEPT-BY-CONCEPT EXPLANATION & APPLICATION
@@ -677,6 +677,100 @@ def build_20_slide_pptx(ann: Dict[str, Any], rl: Dict[str, Any]) -> Path:
         "Member 2 [Name / SRN]: Gymnasium MDP environment, Value Iteration & Tabular Q-Learning, ε-decay ablation, and Interactive Demo GUI.",
         "Live Demonstration Ready: Run `python -m gui.server` to explore the interactive studio. Thank you — Questions?",
     ], INDIGO)
+
+    # BACKUP DIVIDER SLIDE (Slide 21)
+    b_div = prs.slides.add_slide(blank)
+    b_bg = b_div.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
+    b_bg.fill.solid()
+    b_bg.fill.fore_color.rgb = NAVY
+    b_bg.line.fill.background()
+
+    b_bar = b_div.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.85), Inches(2.65), Inches(1.5), Inches(0.10))
+    b_bar.fill.solid()
+    b_bar.fill.fore_color.rgb = EMERALD
+    b_bar.line.fill.background()
+
+    b_tb = b_div.shapes.add_textbox(Inches(0.85), Inches(2.95), Inches(11.6), Inches(2.0))
+    b_tf = b_tb.text_frame
+    b_tf.word_wrap = True
+    bp1 = b_tf.paragraphs[0]
+    bp1.text = "Backup"
+    bp1.font.size = Pt(46)
+    bp1.font.bold = True
+    bp1.font.color.rgb = WHITE
+    bp1.space_after = Pt(12)
+
+    bp2 = b_tf.add_paragraph()
+    bp2.text = "Software Architecture, Folder Setup, Data Flow Diagram (DFD) & Execution Order"
+    bp2.font.size = Pt(17)
+    bp2.font.color.rgb = RGBColor(203, 213, 225)
+
+    bn_box = b_div.shapes.add_textbox(Inches(11.8), Inches(7.08), Inches(1.0), Inches(0.30))
+    bnp = bn_box.text_frame.paragraphs[0]
+    bnp.text = "21 / 25"
+    bnp.font.size = Pt(10)
+    bnp.font.bold = True
+    bnp.font.color.rgb = RGBColor(148, 163, 184)
+    bnp.alignment = PP_ALIGN.RIGHT
+
+    # BACKUP SLIDE 22 (Copied from SW Arch #3): Repository & Folder Setup
+    b1 = prs.slides.add_slide(blank)
+    add_header_bar(b1, "Backup Slide 1 • SW Architecture", "Repository Directory Tree & Folder Responsibilities", 22, SLATE)
+    tree_lines = [
+        "adaptive_learning_path_DlRl_Sem2_Project/",
+        "├── .gitignore, README.md         # Git exclusions & quickstart CLI",
+        "├── data/                         # Dataset generator & tabular CSV/JSON",
+        "│   ├── generate_dataset.py       # Generates 8k interactions + 1k profiles",
+        "│   ├── learner_interactions.csv  # Supervised ANN training/test data",
+        "│   ├── learner_profiles.csv      # 5 learner archetypes for RL episodes",
+        "│   └── curriculum_topics.json    # 6-topic prerequisite DAG metadata",
+        "├── src/                          # Core ML, MDP, RL & CLI modules",
+        "│   ├── config.py, __init__.py    # Shared paths, DAG, feature constants",
+        "│   ├── ann_models.py             # MLP/DNN builder, trainer & inference",
+        "│   ├── learning_env.py           # Gymnasium MDP + 729-state builder",
+        "│   ├── rl_agents.py              # Random, Heuristic, VI, Q-Learning",
+        "│   ├── train_and_evaluate.py     # Benchmark runner & plot exporter",
+        "│   └── demo.py                   # Terminal trajectory comparison demo",
+        "├── gui/                          # Zero-dependency Web GUI server & SPA",
+        "│   ├── server.py                 # ThreadingHTTPServer + JSON REST API",
+        "│   └── static/ (index.html, styles.css, app.js)",
+        "├── models/, outputs/, reports/   # Saved models, PNG/JSON, PDF & PPTX",
+    ]
+    add_card(b1, 0.55, 1.45, 7.15, 5.4, "Project Folder Tree", tree_lines, BLUE, title_size=14, body_size=10.2)
+    add_styled_table(b1, 7.9, 1.45, 4.9, 5.4, [
+        ["Directory", "Role in Architecture"],
+        ["data/", "Synthetic data generation & persisted CSV/JSON inputs"],
+        ["src/", "Pure ML/RL domain logic, configs, Gymnasium env & CLI"],
+        ["gui/", "Local HTTP server & browser SPA (no Streamlit/Flask deps)"],
+        ["models/", "Serialized Keras model (.keras), scaler (.pkl), policies (.npy)"],
+        ["outputs/", "Experiment summaries (ann/rl_results.json) & PNG diagrams"],
+        ["reports/", "Academic report (MD/PDF), 20-slide (+4 backup) & 12-slide PPTX"],
+    ], header_color=NAVY, font_size=10.5)
+
+    # BACKUP SLIDE 23 (Copied from SW Arch #4): Data Flow Diagram (DFD)
+    b2 = prs.slides.add_slide(blank)
+    add_header_bar(b2, "Backup Slide 2 • SW Architecture", "End-to-End Level-1 Data Flow Diagram (DFD)", 23, SLATE)
+    b2.shapes.add_picture(str(OUTPUTS_DIR / "arch_data_flow_diagram.png"), Inches(0.45), Inches(1.42), width=Inches(12.4))
+
+    # BACKUP SLIDE 24 (Copied from SW Arch #11): Execution Order Diagram
+    b3 = prs.slides.add_slide(blank)
+    add_header_bar(b3, "Backup Slide 3 • SW Architecture", "System Execution Order: Offline Build & Online Runtime", 24, SLATE)
+    b3.shapes.add_picture(str(OUTPUTS_DIR / "arch_execution_order_diagram.png"), Inches(0.45), Inches(1.42), width=Inches(12.4))
+
+    # BACKUP SLIDE 25 (Copied from SW Arch #12): Execution Lifecycle & Architectural Summary
+    b4 = prs.slides.add_slide(blank)
+    add_header_bar(b4, "Backup Slide 4 • SW Architecture", "CLI Commands, Artifact Contract & Extensibility", 25, SLATE)
+    add_styled_table(b4, 0.55, 1.5, 12.2, 3.3, [
+        ["Stage", "Command", "Inputs → Artifacts Produced"],
+        ["1. Data Generation", "python -m data.generate_dataset", "config.py → data/learner_interactions.csv, learner_profiles.csv, curriculum_topics.json"],
+        ["2. ANN Training", "python -m src.ann_models", "learner_interactions.csv → models/tuned_ann_mastery_model.keras, ann_scaler.pkl, ann_results.json, 3 PNGs"],
+        ["3. RL Training & Eval", "python -m src.train_and_evaluate", "Keras model + profiles → models/vi_policy.npy, q_table_*.npy, outputs/rl_results.json, 3 PNGs"],
+        ["4. Docs & Decks", "python -m reports.generate_deliverables", "JSONs + PNGs → reports/Project_Report.pdf, Project_Presentation.pptx, Software_Architecture_Presentation.pptx"],
+        ["5. Live Demo", "python -m gui.server  |  python -m src.demo", "Loads models/ & outputs/ → Serves http://127.0.0.1:8765 or prints terminal path"],
+    ], header_color=BLUE, font_size=10.5)
+    add_card(b4, 0.55, 5.05, 12.2, 1.7, "Architectural Takeaways", [
+        "Clean separation between domain logic (src/), interactive presentation (gui/), and persisted artifacts (data/, models/, outputs/, reports/) enables independent testing, fast GUI retraining, and effortless future extension (e.g., swapping Tabular Q-Learning for Session 9 DQN inside rl_agents.py without changing the environment or GUI API).",
+    ], EMERALD, title_size=13.5, body_size=12)
 
     pptx_path = REPORTS_DIR / "Project_Presentation.pptx"
     prs.save(str(pptx_path))
