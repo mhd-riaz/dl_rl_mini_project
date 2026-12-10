@@ -271,13 +271,13 @@ class DemoHandler(BaseHTTPRequestHandler):
 
                 eval_rng = np.random.default_rng(RANDOM_SEED + 50)
                 policy_map = {
-                    "Random Policy (Session 6)": lambda e, info: select_random_action(eval_rng),
-                    "Heuristic Policy (Session 6)": lambda e, info: select_heuristic_action(
+                    "Random Policy": lambda e, info: select_random_action(eval_rng),
+                    "Heuristic Policy": lambda e, info: select_heuristic_action(
                         e.mastery, rl_cfg.mastery_threshold
                     ),
-                    "Value Iteration (Session 7)": lambda e, info: int(STATE.vi_policy[info["discrete_state"]]),
-                    "Q-Learning Fixed ε (Session 7-8)": lambda e, info: int(STATE.q_fixed_policy[info["discrete_state"]]),
-                    "Q-Learning Decaying ε (Session 8)": lambda e, info: int(STATE.q_decay_policy[info["discrete_state"]]),
+                    "Value Iteration": lambda e, info: int(STATE.vi_policy[info["discrete_state"]]),
+                    "Q-Learning Fixed ε": lambda e, info: int(STATE.q_fixed_policy[info["discrete_state"]]),
+                    "Q-Learning Decaying ε": lambda e, info: int(STATE.q_decay_policy[info["discrete_state"]]),
                 }
                 eval_rows = [evaluate_policy(env, name, fn, test_idx) for name, fn in policy_map.items()]
                 self._send_json(
