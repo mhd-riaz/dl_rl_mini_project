@@ -465,7 +465,8 @@ async function trainANNFromStudio() {
     });
     const data = await res.json();
     renderANNLive(data);
-    setStatus(`ANN trained — Test Acc: ${(data.metrics.test_accuracy * 100).toFixed(2)}%`);
+    await runDemoSimulation();
+    setStatus(`ANN trained & learner path refreshed — Test Acc: ${(data.metrics.test_accuracy * 100).toFixed(2)}%`);
   } catch (err) {
     setStatus(`ANN Training Error: ${err.message}`);
   } finally {
@@ -495,7 +496,8 @@ async function trainRLFromStudio() {
     });
     const data = await res.json();
     renderRLLive(data);
-    setStatus(`RL agents updated (VI converged in ${data.vi_iterations} iters)`);
+    await runDemoSimulation();
+    setStatus(`RL agents & learner path updated (VI converged in ${data.vi_iterations} iters)`);
   } catch (err) {
     setStatus(`RL Training Error: ${err.message}`);
   } finally {

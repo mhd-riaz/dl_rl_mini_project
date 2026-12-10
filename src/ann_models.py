@@ -403,7 +403,7 @@ def _generate_ann_plots(
     ax.set_xticklabels(labels, rotation=22, ha="right", fontsize=8.5)
     ax.set_ylim(max(50, min(test_accs + f1s) - 5), 100)
     ax.set_ylabel("Score (%)")
-    ax.set_title("Session 3 Hyperparameter Tuning — Regularized DNN", fontweight="bold")
+    ax.set_title("Hyperparameter Tuning — Regularized DNN", fontweight="bold")
     ax.legend()
     plt.tight_layout()
     plt.savefig(OUTPUTS_DIR / "ann_hyperparameter_tuning.png", dpi=180)

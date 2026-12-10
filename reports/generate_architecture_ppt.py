@@ -217,10 +217,13 @@ def generate_data_flow_diagram() -> Path:
     _draw_arrow(ax, 6.52, 2.85, 7.13, 2.85, "(s, r, s')", "#059669", label_offset=(0, 0.22))
     _draw_arrow(ax, 7.13, 2.45, 6.52, 2.45, "action a", "#D97706", label_offset=(0, -0.22))
     _draw_arrow(ax, 8.40, 1.88, 7.80, 1.37, "Save .npy", "#059669", label_offset=(0.55, 0))
-    _draw_arrow(ax, 9.62, 4.82, 10.23, 4.55, "M1", "#4F46E5", label_offset=(0, 0.20))
-    _draw_arrow(ax, 9.62, 0.90, 10.23, 3.30, "Load M1/M2", "#475569", rad=0.10, label_offset=(-0.35, 0.15))
-    _draw_arrow(ax, 11.45, 3.03, 11.45, 2.42, "JSON", "#2563EB", label_offset=(-0.45, 0))
-    _draw_arrow(ax, 11.65, 2.42, 11.65, 3.03, "Config/Profile", "#059669", label_offset=(0.68, 0))
+    _draw_arrow(ax, 9.62, 5.05, 10.23, 4.95, "M1 (Live)", "#4F46E5", label_offset=(0, 0.20))
+    _draw_arrow(ax, 10.23, 4.45, 9.62, 4.45, "ANN Config", "#DC2626", label_offset=(0, -0.22))
+    _draw_arrow(ax, 10.23, 3.65, 9.72, 2.95, "RL Config", "#DC2626", rad=0.10, label_offset=(0.05, 0.18))
+    _draw_arrow(ax, 9.72, 2.35, 10.23, 3.20, "M2 (Live)", "#059669", rad=0.10, label_offset=(0.20, -0.18))
+    _draw_arrow(ax, 9.62, 0.90, 10.23, 3.10, "Boot M1/M2", "#475569", rad=0.18, label_offset=(-0.38, -0.28))
+    _draw_arrow(ax, 11.30, 3.03, 11.30, 2.42, "JSON Path", "#2563EB", label_offset=(-0.50, 0))
+    _draw_arrow(ax, 11.75, 2.42, 11.75, 3.03, "Config/Profile", "#059669", label_offset=(0.68, 0))
 
     out_path = OUTPUTS_DIR / "arch_data_flow_diagram.png"
     plt.tight_layout(pad=0.3)
@@ -425,7 +428,7 @@ def build_architecture_pptx() -> Path:
     add_arch_header(s6, "5. ANN Subsystem", "ANN / DNN Subsystem Design (src/ann_models.py)", 6, INDIGO)
     add_styled_table(s6, 0.55, 1.5, 12.2, 3.3, [
         ["Component / Symbol", "Signature / Structure", "Responsibility"],
-        ["ANNConfig (dataclass)", "Sessions 1–2 (activation, optimizer, lr, batch_size, epochs) + Session 3 (hidden_layers, initializer, use_batch_norm, dropout_rate)", "Maps UI & script hyperparameters cleanly into Keras"],
+        ["ANNConfig (dataclass)", "ANN/MLP params (activation, optimizer, lr, batch_size, epochs) + DNN params (hidden_layers, initializer, use_batch_norm, dropout_rate)", "Maps UI & script hyperparameters cleanly into Keras"],
         ["load_and_preprocess_data()", "Stratified 70/15/15 split + StandardScaler", "Prepares X_train/val/test without data leakage"],
         ["build_ann_model()", "Sequential: Input(11) → [Dense → BN → Act → Dropout]×k → Dense(3, Softmax)", "Constructs MLP or Regularized DNN in TensorFlow/Keras"],
         ["train_and_evaluate_model()", "Fits model, computes Accuracy, Macro F1, Confusion Matrix & overfit_gap", "Returns metrics + history + trained Keras model"],
@@ -454,12 +457,12 @@ def build_architecture_pptx() -> Path:
     s8 = prs.slides.add_slide(blank)
     add_arch_header(s8, "7. RL Engine", "RL Agents & Evaluation Pipeline (src/rl_agents.py, train_and_evaluate.py)", 8, EMERALD)
     add_styled_table(s8, 0.55, 1.5, 12.2, 3.3, [
-        ["Module & Function", "Course Session", "Architectural Responsibility"],
-        ["RLConfig (dataclass)", "Sessions 6–8", "Groups MDP/exploration params (gamma, threshold, eps_*) & TD params (alpha, q_episodes)"],
-        ["select_random_action() / select_heuristic_action()", "Session 6", "Stateless baseline policies (uniform random vs. prerequisite-aware lowest-mastery rule)"],
-        ["train_value_iteration(env, cfg)", "Session 7", "Vectorized Bellman optimality updates over 729×12 MDP model until Δ < vi_theta"],
-        ["train_tabular_q_learning(env, cfg, use_decay)", "Sessions 7–8", "Model-free off-policy TD(0) loop over 729×12 Q-table; logs rewards & mean max Q(s,a)"],
-        ["evaluate_policy() & rollout_single_learner()", "Sessions 6–8", "Evaluates policies on 200 test profiles or produces step-by-step JSON trajectories for GUI/CLI"],
+        ["Module & Function", "RL Stage", "Architectural Responsibility"],
+        ["RLConfig (dataclass)", "MDP & TD(0)", "Groups MDP/exploration params (gamma, threshold, eps_*) & TD params (alpha, q_episodes)"],
+        ["select_random_action() / select_heuristic_action()", "Baselines", "Stateless baseline policies (uniform random vs. prerequisite-aware lowest-mastery rule)"],
+        ["train_value_iteration(env, cfg)", "Model-Based DP", "Vectorized Bellman optimality updates over 729×12 MDP model until Δ < vi_theta"],
+        ["train_tabular_q_learning(env, cfg, use_decay)", "Model-Free TD(0)", "Model-free off-policy TD(0) loop over 729×12 Q-table; logs rewards & mean max Q(s,a)"],
+        ["evaluate_policy() & rollout_single_learner()", "Evaluation", "Evaluates policies on 200 test profiles or produces step-by-step JSON trajectories for GUI/CLI"],
     ], header_color=EMERALD, font_size=10.5)
     add_card(s8, 0.55, 5.05, 12.2, 1.7, "Orchestration & CLI Entrypoints", [
         "src/train_and_evaluate.py: Runs full 800-train / 200-test benchmark, persists models/vi_policy.npy, q_table_fixed.npy, q_table_decay.npy, outputs/rl_results.json, and 3 PNG charts.",
@@ -479,8 +482,8 @@ def build_architecture_pptx() -> Path:
         ["HTTP Endpoint", "Input Payload", "Action & Response"],
         ["GET /\nGET /styles.css, /app.js", "Static asset path", "Path-traversal-safe static file serving from gui/static/"],
         ["GET /api/state", "None", "Returns curriculum DAG, archetypes, defaults, & pre-trained ANN/RL JSON results"],
-        ["POST /api/train-ann", "Group A (Session 1–2) & Group B (Session 3) JSON params", "Rebuilds & trains Keras ANN (~2.0s), swaps STATE.ann_model, returns curves & CM"],
-        ["POST /api/train-rl", "Group C (Session 6–7) & Group D (Session 8) JSON params", "Runs VI + Fixed/Decay Q-Learning (~9.3s) with active ANN, updates STATE policies"],
+        ["POST /api/train-ann", "Group A (ANN/MLP) & Group B (DNN Reg.) JSON params", "Rebuilds & trains Keras ANN (~2.0s), swaps STATE.ann_model, returns curves & CM"],
+        ["POST /api/train-rl", "Group C (MDP/Explore) & Group D (TD Q-Learn) JSON params", "Runs VI + Fixed/Decay Q-Learning (~9.3s) with active ANN, updates STATE policies"],
         ["POST /api/simulate-path", "Custom learner profile (T0–T5, hours, eng, pace)", "Rolls out all 5 policies in ~0.05s; returns ANN readiness & trajectories"],
     ], header_color=INDIGO, font_size=10.5)
 
@@ -496,11 +499,11 @@ def build_architecture_pptx() -> Path:
         "Asynchronously syncs state via fetch() to /api/* with live status indicator and button lock guards.",
     ], EMERALD)
     add_styled_table(s10, 0.55, 4.25, 12.2, 2.5, [
-        ["GUI Tab / Hyperparameter Group", "Syllabus Mapping", "Exposed Controls"],
-        ["Group A: ANN / MLP Fundamentals", "Sessions 1–2", "Hidden Activation (ReLU/Tanh), Optimizer (Adam/SGD), LR, Batch Size, Epochs"],
-        ["Group B: DNN Regularization & Tuning", "Session 3", "Depth Preset ([32] to [128,64,64,32]), Initializer (He/Glorot), BatchNorm, Dropout"],
-        ["Group C: MDP & Exploration Strategy", "Sessions 6–7", "Discount γ, Mastery Threshold, Max Steps, Fixed ε, Min ε, ε-Decay Factor"],
-        ["Group D: Tabular Q-Learning & TD(0)", "Session 8", "TD Learning Rate α, Training Episodes (400–2,400)"],
+        ["GUI Tab / Hyperparameter Group", "DL / RL Concept", "Exposed Controls"],
+        ["Group A: ANN / MLP Fundamentals", "Feedforward & Optimization", "Hidden Activation (ReLU/Tanh), Optimizer (Adam/SGD), LR, Batch Size, Epochs"],
+        ["Group B: DNN Regularization & Tuning", "Depth & Regularization", "Depth Preset ([32] to [128,64,64,32]), Initializer (He/Glorot), BatchNorm, Dropout"],
+        ["Group C: MDP & Exploration Strategy", "MDP & ε-Greedy", "Discount γ, Mastery Threshold, Max Steps, Fixed ε, Min ε, ε-Decay Factor"],
+        ["Group D: Tabular Q-Learning & TD(0)", "Model-Free TD Control", "TD Learning Rate α, Training Episodes (400–2,400)"],
     ], header_color=NAVY, font_size=10.5)
 
     # SLIDE 11: Execution Order Diagram
@@ -520,7 +523,7 @@ def build_architecture_pptx() -> Path:
         ["5. Live Demo", "python -m gui.server  |  python -m src.demo", "Loads models/ & outputs/ → Serves http://127.0.0.1:8765 or prints terminal path"],
     ], header_color=BLUE, font_size=10.5)
     add_card(s12, 0.55, 5.05, 12.2, 1.7, "Architectural Takeaways", [
-        "Clean separation between domain logic (src/), interactive presentation (gui/), and persisted artifacts (data/, models/, outputs/, reports/) enables independent testing, fast GUI retraining, and effortless future extension (e.g., swapping Tabular Q-Learning for Session 9 DQN inside rl_agents.py without changing the environment or GUI API).",
+        "Clean separation between domain logic (src/), interactive presentation (gui/), and persisted artifacts (data/, models/, outputs/, reports/) enables independent testing, fast GUI retraining, and effortless future extension (e.g., swapping Tabular Q-Learning for DQN inside rl_agents.py without changing the environment or GUI API).",
     ], EMERALD, title_size=13.5, body_size=12)
 
     out_path = REPORTS_DIR / "Software_Architecture_Presentation.pptx"
